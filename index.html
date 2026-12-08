@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="studio-token" content="__STUDIO_TOKEN__">
+  <meta name="theme-color" content="#0d131b">
+  <title>mitmproxy Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/studio.css">
+  <script defer src="/studio.js"></script>
+  <script defer src="/workbench.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to workspace</a>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="18" r="3.3"/><circle cx="18" cy="6" r="3.3"/><path d="m8.5 15.5 7-7"/></svg>
+      </span>
+      <h1><strong>mitmproxy</strong> Studio</h1>
+    </div>
+    <div class="top-actions">
+      <span class="status saved" id="saved" role="status">Saved locally</span>
+      <div class="action-group">
+        <button id="undo" class="quiet" title="Undo last workspace change">Undo</button>
+        <button id="redo" class="quiet" title="Redo last workspace change">Redo</button>
+      </div>
+      <div class="action-group">
+        <button id="import" class="quiet">Import</button>
+        <button id="exportProject" class="quiet">Save project</button>
+        <button class="primary" id="download" disabled>Export YAML</button>
+      </div>
+      <input type="file" id="file" hidden accept=".yaml,.yml,.json,.txt">
+    </div>
+  </header>
+  <div class="layout">
+    <nav id="nav" aria-label="Studio workspaces"></nav>
+    <main id="main" tabindex="-1"></main>
+    <aside aria-labelledby="inspectorTitle">
+      <div class="inspector-header">
+        <h2 id="inspectorTitle">Configuration</h2>
+        <button id="copyYaml" disabled>Copy</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Configuration views">
+        <button id="tabYaml" role="tab" aria-controls="outYaml" aria-selected="true">YAML</button>
+        <button id="tabTest" role="tab" aria-controls="outTest" aria-selected="false" tabindex="-1">Sample test</button>
+        <button id="tabLive" role="tab" aria-controls="outLive" aria-selected="false" tabindex="-1">Deploy</button>
+      </div>
+      <section id="outYaml" role="tabpanel" aria-labelledby="tabYaml">
+        <div id="yamlStatus" class="status inspector-status" role="status">Loading YAML…</div>
+        <pre class="output yaml-output" id="yamlOutput" tabindex="0" aria-label="Generated YAML"></pre>
+        <div id="validation" class="hint"></div>
+        <p class="hint">Export a project to include addon rules, disabled rules and HTTP test cases.</p>
+      </section>
+      <section id="outTest" role="tabpanel" aria-labelledby="tabTest" hidden>
+        <p id="testEmpty" class="muted">Select or add a rule to test it.</p>
+        <div id="testFields" hidden>
+          <label for="sample">Sample input</label>
+          <textarea class="code" id="sample" rows="8" spellcheck="false"></textarea>
+          <div class="row sample-actions">
+            <button id="exampleSample">Use example</button>
+            <button id="testNow" class="primary">Run test</button>
+            <span id="testState" class="status" role="status"></span>
+          </div>
+          <h3>Result</h3>
+          <pre id="testResult" class="output" tabindex="0" aria-label="Sample result"></pre>
+          <div id="testNotes" class="hint"></div>
+          <div id="matches" class="hint"></div>
+          <div id="jsonTree" class="tree"></div>
+        </div>
+      </section>
+      <section id="outLive" role="tabpanel" aria-labelledby="tabLive" hidden>
+        <div id="liveStatus" class="output muted" role="status">Checking bridge…</div>
+        <p class="hint">Applies the specified native rule options and replaces all addon rules. Empty lists clear a rule category. Omitted options retain their current proxy values.</p>
+        <label class="check"><input type="checkbox" id="confirmApply"> I reviewed this snapshot and intend to apply it to my proxy.</label>
+        <button class="primary" id="apply" disabled>Apply snapshot</button>
+        <p id="applyResult" class="hint" role="status"></p>
+        <details>
+          <summary>Start the bridge</summary>
+          <pre class="output">mitmweb -s studio_addon.py</pre>
+          <p class="hint">Use the same runtime directory for Studio and mitmproxy. The bridge reapplies the last published snapshot on restart.</p>
+        </details>
+      </section>
+    </aside>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

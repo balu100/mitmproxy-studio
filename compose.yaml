@@ -1,0 +1,27 @@
+services:
+  studio:
+    build: .
+    image: mitmproxy-studio:local
+    ports:
+      - '127.0.0.1:8765:8765'
+    volumes:
+      - runtime:/app/.studio-runtime
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+  proxy:
+    profiles: [proxy]
+    build: .
+    image: mitmproxy-studio:local
+    command: [mitmdump, --listen-host, '0.0.0.0', --listen-port, '8080', -s, /app/studio_addon.py]
+    ports:
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - runtime:/app/.studio-runtime
+      - proxy-config:/home/studio/.mitmproxy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  runtime:
+  proxy-config:

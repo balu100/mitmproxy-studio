@@ -1,0 +1,5 @@
+.venv
+.studio-runtime
+__pycache__
+*.pyc
+.git
